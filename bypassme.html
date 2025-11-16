@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BYPASSme - مدينة البايلودات</title>
+    <style>
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #1a1a1a;
+            --bg-card: #2a2a2a;
+            --text-primary: #e0e0e0;
+            --text-secondary: #888;
+            --accent: #00ff88;
+            --accent-hover: #00cc70;
+            --border: #333;
+            --success: #00ff88;
+            --code-bg: #1e1e1e;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Courier New', monospace;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+        header {
+            background: linear-gradient(135deg, var(--bg-secondary), var(--bg-card));
+            padding: 2rem;
+            text-align: center;
+            border-bottom: 2px solid var(--accent);
+            box-shadow: 0 2px 20px rgba(0, 255, 136, 0.2);
+        }
+        header h1 {
+            font-size: 2.5rem;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+        }
+        header p { color: var(--text-secondary); }
+        .container {
+            display: flex;
+            max-width: 1400px;
+            margin: 0 auto;
+            gap: 2rem;
+            padding: 2rem;
+        }
+        .sidebar {
+            width: 280px;
+            background: var(--bg-secondary);
+            padding: 1.5rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+        .sidebar h2 {
+            color: var(--accent);
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.5rem;
+        }
+        .sidebar ul { list-style: none; }
+        .sidebar li { margin-bottom: 0.5rem; }
+        .sidebar button {
+            width: 100%;
+            padding: 0.8rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+        .sidebar button:hover {
+            background: var(--accent);
+            color: var(--bg-primary);
+            transform: translateX(-5px);
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.3);
+        }
+        .content {
+            flex: 1;
+            background: var(--bg-secondary);
+            padding: 2rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+        #welcome {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-secondary);
+        }
+        .waf-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        .waf-card {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        .waf-card:hover {
+            border-color: var(--accent);
+            box-shadow: 0 5px 20px rgba(0, 255, 136, 0.2);
+            transform: translateY(-5px);
+        }
+        .waf-card h3 { color: var(--accent); margin-bottom: 0.5rem; }
+        .waf-card p { font-size: 0.9rem; color: var(--text-secondary); }
+        .payload-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+        .payload-card:hover {
+            border-color: var(--accent);
+            box-shadow: 0 3px 15px rgba(0, 255, 136, 0.2);
+        }
+        .payload-header {
+            background: var(--bg-primary);
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .payload-header h3 {
+            color: var(--accent);
+            font-size: 1.1rem;
+        }
+        .copy-btn {
+            background: var(--accent);
+            color: var(--bg-primary);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .copy-btn:hover {
+            background: var(--accent-hover);
+            transform: scale(1.05);
+        }
+        .copy-btn.copied { background: var(--success); }
+        .payload-body { padding: 1.5rem; }
+        .payload-body pre {
+            background: var(--code-bg);
+            padding: 1rem;
+            border-radius: 5px;
+            overflow-x: auto;
+            border-left: 3px solid var(--accent);
+        }
+        .payload-body code {
+            font-family: 'Courier New', monospace;
+            color: var(--accent);
+        }
+        .hidden { display: none !important; }
+        .copy-notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--accent);
+            color: var(--bg-primary);
+            padding: 1rem 2rem;
+            border-radius: 5px;
+            font-weight: bold;
+            box-shadow: 0 5px 20px rgba(0, 255, 136, 0.3);
+            animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @media (max-width: 768px) {
+            .container { flex-direction: column; }
+            .sidebar { width: 100%; }
+            .waf-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>BYPASSme 🔓</h1>
+        <p>قاعدة بيانات البايلودات لتجاوز أنظمة الحماية</p>
+    </header>
+
+    <main class="container">
+        <aside class="sidebar">
+            <h2>اختر الثغرة</h2>
+            <ul id="vulnList"></ul>
+        </aside>
+
+        <section class="content">
+            <div id="welcome">
+                <h2>مرحباً بك في BYPASSme</h2>
+                <p>اختر نوع الثغرة من القائمة الجانبية لبدء العمل</p>
+            </div>
+
+            <div id="wafSection" class="hidden">
+                <h2>اختر نوع الـ WAF</h2>
+                <div class="waf-grid" id="wafGrid"></div>
+            </div>
+
+            <div id="payloadSection" class="hidden">
+                <h2 id="payloadTitle">البايلودات</h2>
+                <div id="payloadList"></div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // 📋 قاعدة البيانات - أضف هنا فقط
+        // ⚠️ استخدم أمثلة عامة أو أحرف نصية آمنة
+        const payloadsDB = {
+            "sqli": {
+                name: "SQL Injection",
+                wafs: {
+                    "f5": {
+                        name: "F5 BIG-IP",
+                        payloads: [
+                            { name: "Payload مخصص", code: "' || not (select 'sqli') like 's%" }
+                        ]
+                    }
+                }
+            },
+            "xss": {
+                name: "Cross-Site Scripting",
+                wafs: {
+                    "cloudflare": {
+                        name: "Cloudflare WAF",
+                        payloads: [
+                            { name: "Payload مخصص", code: "%3CSVG/oNlY=1%20ONlOAD=confirm(document.domain)%3E" }
+                        ]
+                    }
+                }
+            }
+        };
+
+        // 🚀 التطبيق - لا تعدّل ما يلي
+        document.addEventListener('DOMContentLoaded', () => {
+            loadVulnerabilities();
+            setupEventListeners();
+        });
+
+        function loadVulnerabilities() {
+            const vulnList = document.getElementById('vulnList');
+            Object.keys(payloadsDB).forEach(key => {
+                const li = document.createElement('li');
+                const button = document.createElement('button');
+                button.textContent = payloadsDB[key].name;
+                button.dataset.vuln = key;
+                button.classList.add('vuln-btn');
+                li.appendChild(button);
+                vulnList.appendChild(li);
+            });
+        }
+
+        function setupEventListeners() {
+            document.getElementById('vulnList').addEventListener('click', handleVulnClick);
+            document.getElementById('wafGrid').addEventListener('click', handleWafClick);
+        }
+
+        function handleVulnClick(e) {
+            if (e.target.classList.contains('vuln-btn')) {
+                showWAFs(e.target.dataset.vuln);
+            }
+        }
+
+        function showWAFs(vulnKey) {
+            document.getElementById('welcome').classList.add('hidden');
+            document.getElementById('payloadSection').classList.add('hidden');
+            
+            const wafGrid = document.getElementById('wafGrid');
+            wafGrid.innerHTML = '';
+            
+            Object.keys(payloadsDB[vulnKey].wafs).forEach(wafKey => {
+                const wafCard = document.createElement('div');
+                wafCard.className = 'waf-card';
+                wafCard.dataset.vuln = vulnKey;
+                wafCard.dataset.waf = wafKey;
+                wafCard.innerHTML = `
+                    <h3>${payloadsDB[vulnKey].wafs[wafKey].name}</h3>
+                    <p>${payloadsDB[vulnKey].name}</p>
+                `;
+                wafGrid.appendChild(wafCard);
+            });
+            
+            document.getElementById('wafSection').classList.remove('hidden');
+        }
+
+        function handleWafClick(e) {
+            const card = e.target.closest('.waf-card');
+            if (card) {
+                showPayloads(card.dataset.vuln, card.dataset.waf);
+            }
+        }
+
+        function showPayloads(vulnKey, wafKey) {
+            const payloadSection = document.getElementById('payloadSection');
+            const payloadList = document.getElementById('payloadList');
+            
+            document.getElementById('payloadTitle').textContent = 
+                `البايلودات - ${payloadsDB[vulnKey].name} > ${payloadsDB[vulnKey].wafs[wafKey].name}`;
+            
+            payloadList.innerHTML = '';
+            
+            payloadsDB[vulnKey].wafs[wafKey].payloads.forEach((payload, index) => {
+                const card = document.createElement('div');
+                card.className = 'payload-card';
+                card.innerHTML = `
+                    <div class="payload-header">
+                        <h3>${payload.name}</h3>
+                        <button class="copy-btn" onclick="copyPayload('${vulnKey}', '${wafKey}', ${index})">
+                            نسخ
+                        </button>
+                    </div>
+                    <div class="payload-body">
+                        <pre><code>${escapeHtml(payload.code)}</code></pre>
+                    </div>
+                `;
+                payloadList.appendChild(card);
+            });
+            
+            payloadSection.classList.remove('hidden');
+        }
+
+        function copyPayload(vulnKey, wafKey, payloadIndex) {
+            const payload = payloadsDB[vulnKey].wafs[wafKey].payloads[payloadIndex].code;
+            
+            navigator.clipboard.writeText(payload).then(() => {
+                showNotification('تم نسخ البايلود!');
+                const button = event.target;
+                button.textContent = 'تم النسخ!';
+                button.classList.add('copied');
+                setTimeout(() => {
+                    button.textContent = 'نسخ';
+                    button.classList.remove('copied');
+                }, 2000);
+            }).catch(err => {
+                showNotification('فشل النسخ: ' + err);
+            });
+        }
+
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'copy-notification';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 3000);
+        }
+
+        function escapeHtml(text) {
+            const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+    </script>
+</body>
+</html>
